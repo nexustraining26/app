@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nexus">
-<meta name="versao" content="2026-11-30a">
+<meta name="versao" content="2026-11-30b">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nexus</title>
@@ -301,7 +301,7 @@ const TESTES = [
   ['Força', 'kg', [['back_squat','Back Squat',[1,3,5]], ['front_squat','Front Squat',[1,3,5]], ['deadlift','Deadlift',[1,3,5]], ['bench','Bench Press',[1,3,5]], ['shoulder_press','Shoulder Press',[1,3,5]], ['push_press','Push Press',[1,3]], ['thruster','Thruster',[1]]]],
   ['Ginástica · máximo de reps', 'reps', [['pullup_strict','Strict Pull-up'], ['pullup','Pull-up (kipping)'], ['c2b','Chest-to-Bar'], ['t2b','Toes-to-Bar'], ['bmu','Bar Muscle-up'], ['rmu','Ring Muscle-up'], ['hspu_strict','Strict HSPU'], ['hspu_deficit','Déficit Strict HSPU'], ['hspu','HSPU (kipping)'], ['ring_dip','Ring Dip'], ['pushup','Push-up'], ['du','Double Under']]],
   ['Carga extra', 'kg+', [['pullup_peso','Weighted Strict Pull-up'], ['dip_peso','Weighted Dip']]],
-  ['Engine', 'W', [['ftp','FTP Bike']]]
+  ['Engine', 'W', [['ftp','FTP Bike'], ['row5k','Row 5 km (watts médios)']]]
 ];
 const TIPO = {}; TESTES.forEach(([, tipo, itens]) => itens.forEach(([k]) => TIPO[k] = tipo));
 // Variação sem teste próprio usa o teste principal.
@@ -336,8 +336,9 @@ const KW = [
   ['ring_dip', /(strict )?ring dips?|\bdips?\b/g],
   ['pushup', /push-? ?ups?/g],
   ['du', /double[- ]unders?|\bdus?\b/g],
-  ['ftp', /\bftp\b/g],
-  [null, /handstand walk|\bfc\b|\bkm\b|vdot|pace|\brow\b|remo|burpee|\bdb\b|dual|dumbbell|\bkb\b|kettlebell|wall ?ball|\bcal\b|frequencia|\bbox\b/g]
+  ['ftp', /\bftp\b|bike/g],
+  ['row5k', /\brow\b|remo/g],
+  [null, /handstand walk|\bfc\b|\bkm\b|vdot|pace|burpee|\bdb\b|dual|dumbbell|\bkb\b|kettlebell|wall ?ball|\bcal\b|frequencia|\bbox\b/g]
 ];
 const BARRA = new Set(['snatch','power_snatch','clean','power_clean','cj','jerk','snatch_balance','ohs','back_squat','front_squat','deadlift','bench','shoulder_press','push_press','thruster']);
 const normTxt = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -413,6 +414,14 @@ function cargasHTML(texto, titulo, R){
             const lado = (b || a).lado === 0 ? 'só a barra' : `${faixa(a.lado, b && b.lado, kgFmt)} ${u} cada lado`;
             ins = `(${rv.est ? '≈' : ''}${faixa(a.total, b && b.total, kgFmt)} ${u} · ${lado})`;
           }
+        } else if (alvo.k === 'ftp' || alvo.k === 'row5k') {
+          // "Bike ou Row a 60-65%": mostra os watts de cada um que o atleta tiver.
+          const temBike = alvo.k === 'ftp' || /bike|\bftp\b/.test(nl[li]), temRow = alvo.k === 'row5k' || /\brow\b|remo/.test(nl[li]);
+          const w = k => `${faixa(Math.round(R[k] * p1 / 100), p2 != null ? Math.round(R[k] * p2 / 100) : null, String)} W`;
+          const partes = [];
+          if (temBike && R.ftp) partes.push((temRow ? 'Bike ' : '') + w('ftp'));
+          if (temRow && R.row5k) partes.push((temBike ? 'Row ' : '') + w('row5k'));
+          if (partes.length) ins = `(${partes.join(' · ')})`;
         } else if (R[alvo.k]) {
           const t = TIPO[alvo.k], v = t === 'kg+' ? paraU(R, R[alvo.k]) : R[alvo.k];
           if (ps) ins = `(${ps.map(p => t === 'kg+' ? kgFmt(v * p / 100) : Math.max(1, Math.round(v * p / 100))).join('/')} ${t === 'reps' ? 'reps' : t === 'W' ? 'W' : u})`;
@@ -625,7 +634,7 @@ function vCrono(m){
   const c = CR.cfg;
   m.innerHTML = `<div class="seg">${[['timer','Timer'],['tabata','Intervalo'],['emom','EMOM']].map(([k,n])=>`<button data-k="${k}" class="${CR.modo===k?'on':''}">${n}</button>`).join('')}</div>
   <div class="card" id="crono">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="btn sec sm" id="som">${somOn() ? '🔊 Som ligado' : '🔇 Som desligado'}</button></div>
+    <div style="display:flex;justify-content:center;margin-bottom:6px"><button class="btn sec sm" id="som">${somOn() ? '🔊 Som ligado' : '🔇 Som desligado'}</button></div>
     <div id="cfg">${CR.modo==='timer'?`<div class="tcampo" style="flex-basis:100%"><label>Contagem</label><div class="pseg">${[['desc','Decrescente ↓'],['asc','Crescente ↑']].map(([v,n])=>`<button data-d="${v}" class="${c.dir===v?'on':''}">${n}</button>`).join('')}</div></div>`+campoTempo('timer', c.dir==='asc'?'Time cap (0 = sem limite)':'Tempo'):''}
     ${CR.modo==='tabata'?campoTempo('trab','Trabalho')+campoTempo('desc','Descanso')+campoNum('rounds','Rounds'):''}
     ${CR.modo==='emom'?campoTempo('emom','A cada')+campoNum('emomR','Rounds'):''}

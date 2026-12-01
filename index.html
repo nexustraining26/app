@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nexus">
-<meta name="versao" content="2026-11-30b">
+<meta name="versao" content="2026-12-01a">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nexus</title>
@@ -645,6 +645,7 @@ function vCrono(m){
   </div><p class="mut small" style="text-align:center">A tela fica acesa enquanto o cronômetro roda.</p>`;
   m.querySelectorAll('.seg button').forEach(b => b.onclick = () => { parar(); CR.acum=0; CR.modo=b.dataset.k; vCrono(m); });
   m.querySelectorAll('#cfg input').forEach(i => i.oninput = () => {
+    if (i.id[0] === 'm' || i.id[0] === 's') { const d = String(i.value).replace(/\D/g, '').slice(0, 2); if (i.value !== d) i.value = d; }
     const k = i.id.slice(2);
     if (i.id[0] === 'n') c[k] = Math.max(1, Math.floor(+i.value || 1));
     else { const mi = Math.max(0, Math.floor(+$('#m_'+k).value || 0)), se = Math.max(0, Math.floor(+$('#s_'+k).value || 0)); c[k] = Math.max(k==='timer' && c.dir==='asc' ? 0 : 1, mi*60 + se); }

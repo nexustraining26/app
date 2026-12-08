@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nexus">
-<meta name="versao" content="2026-12-01a">
+<meta name="versao" content="2026-12-08a">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nexus</title>
@@ -290,7 +290,12 @@ function render(){
   $('#sair').onclick = () => { if (confirm('Sair da conta?')) sb.auth.signOut(); };
   $('#tema').onclick = () => { const claro = document.documentElement.dataset.tema !== 'claro'; if (claro) document.documentElement.dataset.tema = 'claro'; else delete document.documentElement.dataset.tema; try { localStorage.setItem('tema', claro ? 'claro' : 'escuro'); } catch {} const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = claro ? '#FFFFFF' : '#0A0A0F'; const ms = document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]'); if (ms) ms.content = claro ? 'default' : 'black-translucent'; $('#tema').innerHTML = claro ? ICON.lua : ICON.sol; };
   const sp = $('#sairprev'); if (sp) sp.onclick = () => { S.preview = false; S.atleta = null; S.treinoAberto = null; S.tab = 'grupos'; render(); };
-  app.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; S.treinoAberto = null; render(); });
+  // Ao sair do Treino (ex.: para o cronômetro), guarda o treino aberto e a posição da tela para voltar ao mesmo ponto.
+  app.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
+    if (S.tab === 'hoje') S[S.treinoAberto ? 'scrollTreino' : 'scrollLista'] = window.scrollY;
+    if (b.dataset.t === 'hoje' && S.tab === 'hoje') { S.treinoAberto = null; S.scrollTreino = 0; S.scrollLista = 0; }
+    S.tab = b.dataset.t; render(); if (S.tab !== 'hoje') window.scrollTo(0, 0);
+  });
   const m = $('#main');
   ({ hoje:vHoje, hist:vHist, crono:vCrono, cal:vCal, grupos:vGrupos, rms:vRMs })[S.tab](m);
 }
@@ -568,8 +573,11 @@ async function vHoje(m){
     return `<button class="tcard" data-ab="${t.id}"><div class="dbadge ${t.data===hj?'hj':''} ${S.lista==='pass'?'pass':''}"><b>${dt.getDate()}</b><span>${MES[dt.getMonth()]}</span></div>
       <div style="flex:1;min-width:0"><div class="tt2">${esc(t.titulo || 'Treino')}</div><div class="chips">${vis.map(x => `<span class="chip">${esc(x)}</span>`).join('')}${resto > 0 ? `<span class="chip mais">+${resto}</span>` : ''}${nFeitos ? `<span class="chip ok">✓ ${nFeitos}/${t.blocos.length}</span>` : ''}</div></div></button>`;
   }).join('');
-  $('#lst').querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { S.treinoAberto = +b.dataset.ab; vHoje(m); window.scrollTo(0,0); });
+  $('#lst').querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { S.scrollLista = window.scrollY; S.treinoAberto = +b.dataset.ab; S.scrollTreino = 0; vHoje(m); window.scrollTo(0,0); });
+  voltaScroll('scrollLista');
 }
+
+function voltaScroll(k){ const y = S[k]; if (!y) return; S[k] = 0; requestAnimationFrame(() => window.scrollTo(0, y)); }
 
 async function vTreino(m){
   m.innerHTML = `<button class="btn sec sm" id="volta" style="margin-bottom:12px">‹ Voltar</button><div id="dia"><p class="mut">Carregando…</p></div>`;
@@ -591,6 +599,7 @@ async function vTreino(m){
       ${b.video_url?`<div class="ac"><a class="small" style="color:var(--acc2)" href="${esc(b.video_url)}" target="_blank" rel="noopener">▶ Ver vídeo</a></div>`:''}
       <div class="res"><div class="row"><input placeholder="Carga, tempo ou reps" data-r="${b.id}" value="${esc(r?.resultado||'')}" style="flex:1"><button class="btn sm" data-s="${b.id}">${r?'✓':'Salvar'}</button></div>
       <input placeholder="Comentário (opcional)" data-c="${b.id}" value="${esc(r?.comentario||'')}" style="margin-top:6px"></div></div>`; }).join('')}`).join('');
+  voltaScroll('scrollTreino');
   $('#dia').querySelectorAll('[data-s]').forEach(btn => btn.onclick = async () => {
     if (S.preview) return toast('Modo visualização: o atleta salva o resultado aqui');
     const id = +btn.dataset.s;

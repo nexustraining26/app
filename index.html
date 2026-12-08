@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nexus">
-<meta name="versao" content="2026-12-08a">
+<meta name="versao" content="2026-12-08b">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nexus</title>
@@ -636,8 +636,8 @@ function bipFim(){ bip(880,.18); setTimeout(() => bip(880,.18), 260); setTimeout
 function bipVai(){ bip(1175,.5); }
 // 3-2-1 nos últimos segundos de cada fase.
 function aviso(resta, chave){ const s = Math.ceil(resta - 1e-6); if (CR.rod && s >= 1 && s <= 3 && CR.ultAviso !== chave + ':' + s) { CR.ultAviso = chave + ':' + s; bip(784,.12); } }
-// iPhone: pede para tocar mesmo no silencioso e libera o áudio no toque.
-function liberaSom(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} try { const c = bip.c ||= new (window.AudioContext||window.webkitAudioContext)(); if (c.state === 'suspended') c.resume(); } catch {} }
+// iPhone: 'ambient' toca os bipes por cima da música sem pará-la (no silencioso o iPhone não toca). Libera o áudio no toque.
+function liberaSom(){ try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {} try { const c = bip.c ||= new (window.AudioContext||window.webkitAudioContext)(); if (c.state === 'suspended') c.resume(); } catch {} }
 const mmss = s => { s = Math.max(0, Math.ceil(s)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
 function vCrono(m){
   const c = CR.cfg;

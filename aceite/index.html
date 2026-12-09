@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aceite — Planos Nexus</title>
+<meta name="description" content="Formulário de aceite do Termo de Adesão aos planos de treino Nexus. O aluno escolhe produto, plano, vencimento e forma de pagamento, lê o termo e envia o aceite pelo WhatsApp. Página escura com roxo e lilás, pensada para celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<style>
+/* VOICE: técnico e direto, de coach para atleta
+   IDEA: a ficha de inscrição de um clube de treino, em uma coluna
+   PICTURE: o formulário é a peça; símbolo hexágono + curva no topo
+   COLOUR and TYPE: preto #0A0A0F, roxo #7B2FF7, lilás #C4B5FD; Sora
+   LAYOUT: uma coluna calma de até 560px, resumo e botão no fim */
+:root{color-scheme:dark;--bg:#0A0A0F;--card:#14111F;--line:#2A2440;--ink:#FFFFFF;--soft:#B3AEC6;--mute:#9A94B0;--brand:#7B2FF7;--lilac:#C4B5FD}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Sora',system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 64px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.top b{font-weight:800;letter-spacing:5px;font-size:18px}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lead{color:var(--soft);margin:0 0 28px}
+</style>
+<main class="wrap">
+<div class="top">
+<svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,10 103.3,35 103.3,85 60,110 16.7,85 16.7,35" fill="none" stroke="#7B2FF7" stroke-width="10" stroke-linejoin="round"/><path d="M24 66 C 34 66, 39 85, 51 83 C 65 81, 76 40, 103.3 35" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="103.3" cy="35" r="11" fill="#C4B5FD" stroke="#0A0A0F" stroke-width="4"/></svg>
+<b>NEXUS</b>
+</div>
+<h1>Termo de adesão</h1>
+<p class="lead">Preencha, leia o termo e toque em aceitar. O aceite vai direto para o WhatsApp da Nexus.</p>
+
+<style>
+form{display:flex;flex-direction:column;gap:26px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+legend,.lbl{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
+.field{display:flex;flex-direction:column;gap:6px}
+input[type=text],input[type=email],input[type=tel],input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:13px 14px;min-height:50px;width:100%}
+input:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--lilac);outline-offset:2px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;inset:0}
+.opt span{display:flex;flex-direction:column;gap:2px;min-height:56px;justify-content:center;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .15s,background .15s}
+.opt small{color:var(--mute);font-size:13px}
+.opt strong{font-size:16px}
+.opt input:checked+span{border-color:var(--brand);background:#1E1433}
+.opt input:checked+span small{color:var(--lilac)}
+.opt input:disabled+span{opacity:.4;cursor:not-allowed}
+.hint{color:var(--mute);font-size:13px;margin:0}
+</style>
+<form id="f" novalidate>
+<fieldset>
+<legend>Seus dados</legend>
+<div class="field"><label class="lbl" for="nome">Nome completo</label><input id="nome" type="text" autocomplete="name" required></div>
+<div class="field"><label class="lbl" for="cpf">CPF</label><input id="cpf" type="tel" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></div>
+<div class="field"><label class="lbl" for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+</fieldset>
+
+<fieldset>
+<legend>Produto</legend>
+<div class="opts" id="prod"></div>
+</fieldset>
+
+<fieldset>
+<legend>Plano <span class="hint" style="font-weight:400">· valor por mês</span></legend>
+<div class="opts" id="plano"></div>
+</fieldset>
+
+<fieldset>
+<legend>Dia de vencimento</legend>
+<div class="opts">
+<label class="opt"><input type="radio" name="dia" value="10"><span><strong>Dia 10</strong></span></label>
+<label class="opt"><input type="radio" name="dia" value="20"><span><strong>Dia 20</strong></span></label>
+</div>
+</fieldset>
+
+<fieldset>
+<legend>Forma de pagamento</legend>
+<div class="opts one" id="pag"></div>
+<p class="hint" id="pagHint">Nos planos Trimestral, Semestral e Anual, o pagamento é por cartão ou Pix à vista.</p>
+</fieldset>
+
+<div class="field"><label class="lbl" for="inicio">Data de início</label><input id="inicio" type="date" required></div>
+
+<style>
+.termo{background:var(--card);border:2px solid var(--line);border-radius:16px}
+.termo summary{cursor:pointer;padding:16px;font-weight:600;min-height:52px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.termo summary::-webkit-details-marker{display:none}
+.termo summary::after{content:"+";color:var(--lilac);font-size:22px}
+.termo[open] summary::after{content:"–"}
+.tx{padding:0 16px 18px;color:var(--soft);font-size:14px}
+.tx h3{color:var(--ink);font-size:15px;margin:18px 0 6px}
+.tx p,.tx li{margin:0 0 8px}
+.tx ul,.tx ol{padding-left:20px;margin:0 0 8px}
+.tx table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}
+.tx td,.tx th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.tx td:last-child,.tx th:last-child{text-align:right;white-space:nowrap}
+</style>
+<details class="termo">
+<summary>Ler o termo completo</summary>
+<div class="tx">
+<p>Ao aceitar este termo, o aluno contrata um plano de treino da Nexus Training pelo prazo e pelo valor escolhidos acima.</p>
+<h3>1. Partes e objeto</h3>
+<p><b>Contratada:</b> Nexus Training, representada por Nicolas Cardoso. WhatsApp (43) 99144-0795, Instagram @nexuss.training.</p>
+<p><b>Objeto:</b> prescrição e acompanhamento de treinos online, no produto escolhido. Os treinos são entregues pela plataforma de treinos usada pela Nexus. Atendimento presencial, avaliações com equipamento e planilhas individuais não fazem parte deste termo, salvo acordo por escrito.</p>
+<h3>2. Planos e valores (por mês)</h3>
+<table><thead><tr><th>Plano</th><th>Performance</th><th>Desenvolvimento</th></tr></thead><tbody>
+<tr><td>Mensal (1 mês)</td><td>R$ 210</td><td>R$ 200</td></tr>
+<tr><td>Trimestral (3 meses)</td><td>R$ 200</td><td>R$ 190</td></tr>
+<tr><td>Semestral (6 meses)</td><td>R$ 190</td><td>R$ 180</td></tr>
+<tr><td>Anual (12 meses)</td><td>R$ 170</td><td>R$ 160</td></tr>
+</tbody></table>
+<h3>3. Forma e data de pagamento</h3>
+<p>O pagamento vence todo dia 10 ou 20 do mês, conforme escolhido, e libera o treino até a mesma data do mês seguinte. No plano Mensal, o pagamento é somente por Pix mensal. Nos planos Trimestral, Semestral e Anual, o pagamento é feito por cartão ou por Pix à vista. Se uma cobrança não for paga, o acesso aos treinos pode ser suspenso até a regularização. A suspensão não cancela o plano nem os valores que faltam.</p>
+<h3>4. Vigência, renovação e cancelamento</h3>
+<p>Quem cancela um plano Trimestral, Semestral ou Anual antes do fim paga multa de 20% do valor restante do plano.</p>
+<p><b>Vigência:</b> o plano vale pelo prazo escolhido, contado da data de início.</p>
+<p><b>Arrependimento:</b> o aluno pode desistir em até 7 dias da contratação, com devolução integral do que pagou, como prevê o Código de Defesa do Consumidor para compras feitas fora de estabelecimento.</p>
+<p><b>Renovação:</b> ao fim do prazo, o plano passa para o Mensal, a não ser que o aluno escolha renovar por outro plano.</p>
+<p><b>Cancelamento antes do fim:</b></p>
+<ol>
+<li>O valor restante do plano é o número de meses que faltam multiplicado pelo valor mensal do plano.</li>
+<li>A multa é de 20% desse valor restante, paga no momento da saída.</li>
+<li>As cobranças futuras são encerradas. Se o plano foi pago à vista ou parcelado, os meses não usados são devolvidos, já descontada a multa.</li>
+</ol>
+<p>Exemplo: Nexus Performance anual cancelado após 4 meses. Faltam 8 meses × R$ 170 = R$ 1.360; multa de 20% = R$ 272.</p>
+<p>O plano Mensal pode ser cancelado a qualquer momento, sem multa; vale até o fim do mês já pago.</p>
+<h3>5. Reajuste e disposições gerais</h3>
+<ul>
+<li><b>Sem pausa:</b> o plano não pode ser pausado. O prazo corre normalmente da data de início até o fim.</li>
+<li><b>Reajuste:</b> o valor fica fixo durante todo o prazo contratado. Um reajuste só vale para renovações e é avisado com pelo menos 30 dias de antecedência.</li>
+<li><b>Uso pessoal:</b> o treino é individual e não pode ser repassado, copiado ou revendido.</li>
+<li><b>Saúde:</b> o aluno declara estar apto para a prática de atividade física e se compromete a informar lesões, dores ou mudanças de saúde ao coach.</li>
+<li><b>Comunicação:</b> avisos de cancelamento e renovação são feitos por WhatsApp (43) 99144-0795 ou por e-mail.</li>
+</ul>
+</div>
+</details>
+
+<style>
+.ok{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:15px}
+.ok input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--brand);flex:none}
+.ok.lock{opacity:.45;cursor:not-allowed}
+.termo.need{border-color:var(--brand)}
+.sum{background:#1E1433;border:2px solid var(--brand);border-radius:16px;padding:16px;display:none}
+.sum.show{display:block}
+.sum div{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:3px 0}
+.sum span{color:var(--lilac)}
+.sum b{text-align:right}
+.btn{font:inherit;font-weight:800;font-size:17px;color:#fff;background:var(--brand);border:0;border-radius:16px;min-height:58px;padding:14px 18px;cursor:pointer;width:100%;text-align:center;text-decoration:none;display:block}
+.btn:focus-visible{outline:3px solid var(--lilac);outline-offset:3px}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:600;font-size:15px;min-height:48px;margin-top:10px}
+.err{color:#FF8A8A;font-size:14px;margin:0;min-height:1em}
+.done{display:none;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;font-size:14px;color:var(--soft)}
+.done.show{display:block}
+.done p{margin:0 0 10px}
+</style>
+<label class="ok" id="okLbl"><input type="checkbox" id="aceito" disabled><span>Li e aceito o Termo de Adesão — Planos Nexus, incluindo as regras de cancelamento.</span></label>
+<p class="hint" id="lerHint">Para liberar o aceite, toque em <b style="color:#fff">Ler o termo completo</b> acima.</p>
+
+<div class="sum" id="sum" aria-live="polite"></div>
+
+<p class="err" id="err" role="alert"></p>
+<button type="submit" class="btn">Aceitar o termo</button>
+
+<div class="done" id="done">
+<p id="salvoMsg" style="color:#fff;font-weight:600"></p>
+<p>Tudo certo. Toque em <b style="color:#fff">Abrir WhatsApp</b> e envie a mensagem que já vem pronta. Se não abrir, copie o texto e mande para <b style="color:#fff">(43) 99144-0795</b>.</p>
+<a class="btn" id="wa" href="#">Abrir WhatsApp</a>
+<button type="button" class="btn ghost" id="copy">Copiar texto do aceite</button>
+</div>
+</form>
+</main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+window.nexusSb = createClient('https://qqvtdznpmnkdglsldmrn.supabase.co','sb_publishable_g9CB66L6acALR7XKF1symA_19cNlJEY',{auth:{persistSession:false}});
+</script>
+<script>
+{
+const PHONE='5543991440795';
+const VERSAO='08/12/2026';
+const PRECOS={'Nexus Performance':{Mensal:210,Trimestral:200,Semestral:190,Anual:170},'Nexus Desenvolvimento':{Mensal:200,Trimestral:190,Semestral:180,Anual:160}};
+const MESES={Mensal:1,Trimestral:3,Semestral:6,Anual:12};
+const PAG=['Cartão de crédito recorrente (cobrança automática todo mês)','Cartão de crédito parcelado','Pix à vista (valor total do plano)','Pix mensal (só no plano Mensal)'];
+const $=id=>document.getElementById(id);
+const val=n=>(document.querySelector('input[name="'+n+'"]:checked')||{}).value||'';
+const brl=v=>'R$ '+v.toLocaleString('pt-BR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const radio=(name,value,title,sub)=>'<label class="opt"><input type="radio" name="'+name+'" value="'+esc(value)+'"><span><strong>'+esc(title)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></label>';
+
+$('prod').innerHTML=Object.keys(PRECOS).map(p=>radio('prod',p,p.replace('Nexus ',''),'Nexus')).join('');
+$('pag').innerHTML=PAG.map(p=>radio('pag',p,p,'')).join('');
+
+function drawPlanos(){
+  const p=val('prod')||'Nexus Performance', cur=val('plano');
+  $('plano').innerHTML=Object.keys(MESES).map(k=>radio('plano',k,k,brl(PRECOS[p][k])+'/mês')).join('');
+  if(cur){const r=document.querySelector('input[name="plano"][value="'+cur+'"]');if(r)r.checked=true;}
+}
+function syncPag(){
+  const pl=val('plano'), mensal=pl==='Mensal';
+  document.querySelectorAll('input[name="pag"]').forEach(r=>{
+    const isPixMensal=r.value===PAG[3];
+    r.disabled=pl?(mensal?!isPixMensal:isPixMensal):false;
+    if(r.disabled&&r.checked)r.checked=false;
+    if(mensal&&isPixMensal)r.checked=true;
+  });
+  $('pagHint').textContent=mensal?'No plano Mensal, o pagamento é somente por Pix mensal.':'Nos planos Trimestral, Semestral e Anual, o pagamento é por cartão ou Pix à vista.';
+}
+function fmtData(d){if(!d)return'';const[y,m,dd]=d.split('-');return dd+'/'+m+'/'+y;}
+function resumo(){
+  const p=val('prod'),pl=val('plano');
+  const rows=[['Produto',p],['Plano',pl&&p?pl+' · '+brl(PRECOS[p][pl])+'/mês · '+MESES[pl]+(MESES[pl]>1?' meses':' mês'):''],['Vencimento',val('dia')?'Dia '+val('dia'):''],['Pagamento',val('pag')],['Início',fmtData($('inicio').value)]];
+  const filled=rows.filter(r=>r[1]);
+  $('sum').classList.toggle('show',filled.length>0);
+  $('sum').innerHTML=filled.map(r=>'<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('');
+}
+function texto(){
+  const p=val('prod'),pl=val('plano');
+  return ['*Aceite — Termo de Adesão Nexus*','',
+  'Nome: '+$('nome').value.trim(),'CPF: '+$('cpf').value.trim(),'E-mail: '+$('email').value.trim(),
+  'Produto: '+p,'Plano: '+pl+' — '+brl(PRECOS[p][pl])+'/mês ('+MESES[pl]+(MESES[pl]>1?' meses':' mês')+')',
+  'Vencimento: dia '+val('dia'),'Pagamento: '+val('pag'),'Início: '+fmtData($('inicio').value),'',
+  'Li e aceito o Termo de Adesão — Planos Nexus (versão de '+VERSAO+'), incluindo a multa de 20% do valor restante em caso de cancelamento antes do fim do plano.'].join('\n');
+}
+$('cpf').addEventListener('input',e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');});
+$('f').addEventListener('change',e=>{if(e.target.name==='prod')drawPlanos();syncPag();resumo();$('err').textContent='';});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const miss=[];
+  if($('nome').value.trim().length<5)miss.push('nome completo');
+  if($('cpf').value.replace(/\D/g,'').length!==11)miss.push('CPF');
+  if(!/^\S+@\S+\.\S+$/.test($('email').value.trim()))miss.push('e-mail');
+  if(!val('prod'))miss.push('produto');
+  if(!val('plano'))miss.push('plano');
+  if(!val('dia'))miss.push('dia de vencimento');
+  if(!val('pag'))miss.push('forma de pagamento');
+  if(!$('inicio').value)miss.push('data de início');
+  if(miss.length){$('err').textContent='Falta preencher: '+miss.join(', ')+'.';return;}
+  if($('aceito').disabled){$('err').textContent='Abra e leia o termo completo antes de aceitar.';termo.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(!$('aceito').checked){$('err').textContent='Marque "Li e aceito" para continuar.';return;}
+  $('err').textContent='';
+  const btn=e.submitter||document.querySelector('#f button[type=submit]');
+  btn.disabled=true;btn.textContent='Salvando…';
+  const p=val('prod'),pl=val('plano');
+  let salvo=false;
+  try{
+    if(window.nexusSb){
+      const {error}=await window.nexusSb.from('aceites').insert({
+        nome:$('nome').value.trim(),cpf:$('cpf').value.trim(),email:$('email').value.trim().toLowerCase(),
+        produto:p,plano:pl,valor_mensal:PRECOS[p][pl],meses:MESES[pl],vencimento:Number(val('dia')),
+        pagamento:val('pag'),inicio:$('inicio').value,versao_termo:VERSAO,aceito:true});
+      salvo=!error;
+    }
+  }catch(_){salvo=false;}
+  btn.disabled=false;btn.textContent='Aceitar o termo';
+  $('salvoMsg').textContent=salvo?'Aceite registrado na Nexus. ✅':'Não conseguimos registrar online agora, mas tudo bem: o envio pelo WhatsApp vale como aceite.';
+  const url='https://wa.me/'+PHONE+'?text='+encodeURIComponent(texto());
+  $('wa').href=url;
+  $('done').classList.add('show');
+  $('done').scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(texto());$('copy').textContent='Texto copiado';}
+  catch(_){$('copy').textContent='Não deu para copiar — use o botão do WhatsApp';}
+});
+const termo=document.querySelector('.termo');
+termo.classList.add('need');$('okLbl').classList.add('lock');
+termo.addEventListener('toggle',()=>{
+  if(termo.open){$('aceito').disabled=false;$('okLbl').classList.remove('lock');termo.classList.remove('need');$('lerHint').style.display='none';}
+});
+drawPlanos();syncPag();
+}
+</script>
+</body>
+</html>

@@ -60,6 +60,11 @@ input:focus-visible,.opt input:focus-visible+span{outline:3px solid var(--lilac)
 <div class="field"><label class="lbl" for="nome">Nome completo</label><input id="nome" type="text" autocomplete="name" required></div>
 <div class="field"><label class="lbl" for="cpf">CPF</label><input id="cpf" type="tel" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required></div>
 <div class="field"><label class="lbl" for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+<div class="field"><span class="lbl">Sexo <span class="hint" style="font-weight:400">· usado nas referências dos testes</span></span>
+<div class="opts" id="sexo">
+<label class="opt"><input type="radio" name="sexo" value="M"><span><strong>Masculino</strong></span></label>
+<label class="opt"><input type="radio" name="sexo" value="F"><span><strong>Feminino</strong></span></label>
+</div></div>
 </fieldset>
 
 <fieldset>
@@ -223,7 +228,7 @@ function resumo(){
 function texto(){
   const p=val('prod'),pl=val('plano');
   return ['*Aceite — Termo de Adesão Nexus*','',
-  'Nome: '+$('nome').value.trim(),'CPF: '+$('cpf').value.trim(),'E-mail: '+$('email').value.trim(),
+  'Nome: '+$('nome').value.trim(),'CPF: '+$('cpf').value.trim(),'E-mail: '+$('email').value.trim(),'Sexo: '+(val('sexo')==='F'?'Feminino':'Masculino'),
   'Produto: '+p,'Plano: '+pl+' — '+brl(PRECOS[p][pl])+'/mês ('+MESES[pl]+(MESES[pl]>1?' meses':' mês')+')',
   'Vencimento: dia '+val('dia'),'Pagamento: '+val('pag'),'Início: '+fmtData($('inicio').value),'',
   'Li e aceito o Termo de Adesão — Planos Nexus (versão de '+VERSAO+'), incluindo a multa de 20% do valor restante em caso de cancelamento antes do fim do plano.'].join('\n');
@@ -236,6 +241,7 @@ $('f').addEventListener('submit',async e=>{
   if($('nome').value.trim().length<5)miss.push('nome completo');
   if($('cpf').value.replace(/\D/g,'').length!==11)miss.push('CPF');
   if(!/^\S+@\S+\.\S+$/.test($('email').value.trim()))miss.push('e-mail');
+  if(!val('sexo'))miss.push('sexo');
   if(!val('prod'))miss.push('produto');
   if(!val('plano'))miss.push('plano');
   if(!val('dia'))miss.push('dia de vencimento');
@@ -252,7 +258,7 @@ $('f').addEventListener('submit',async e=>{
   try{
     if(window.nexusSb){
       const {error}=await window.nexusSb.from('aceites').insert({
-        nome:$('nome').value.trim(),cpf:$('cpf').value.trim(),email:$('email').value.trim().toLowerCase(),
+        nome:$('nome').value.trim(),cpf:$('cpf').value.trim(),email:$('email').value.trim().toLowerCase(),sexo:val('sexo'),
         produto:p,plano:pl,valor_mensal:PRECOS[p][pl],meses:MESES[pl],vencimento:Number(val('dia')),
         pagamento:val('pag'),inicio:$('inicio').value,versao_termo:VERSAO,aceito:true});
       salvo=!error;

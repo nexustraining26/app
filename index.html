@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nexus">
-<meta name="versao" content="2026-12-08b">
+<meta name="versao" content="2026-12-29a">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Nexus</title>
@@ -220,7 +220,8 @@ const ICON = {
   hoje:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
   hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
   crono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
-  grupos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/></svg>',
+  grupos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  turmas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/></svg>',
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 13h3M13 13h3M8 17h3"/></svg>',
   sair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
   rms:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/></svg>',
@@ -283,10 +284,10 @@ function traduz(m){
 // ---------- SHELL ----------
 function render(){
   const coach = S.perfil?.papel === 'coach' && !S.preview;
-  const tabs = coach ? [['cal','Calendário'],['grupos','Atletas'],['crono','Cronômetro']] : [['hoje','Treino'],['rms','RMs'],['hist','Histórico'],['crono','Cronômetro']];
+  const tabs = coach ? [['cal','Calendário'],['turmas','Grupos'],['grupos','Atletas'],['crono','Cronômetro']] : [['hoje','Treino'],['rms','RMs'],['hist','Histórico'],['crono','Cronômetro']];
   app.innerHTML = `${S.preview?`<div class="banner"><span style="flex:1">Visualizando como <b>${esc(S.atleta?.nome)}</b> (só leitura)</span><button id="sairprev">Voltar ao coach</button></div>`:''}<header class="top"><span class="pill">${coach?'Coach':'Atleta'}</span><div class="brand"><svg class="sym" viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,10 103.3,35 103.3,85 60,110 16.7,85 16.7,35" fill="none" stroke="#7B2FF7" stroke-width="9" stroke-linejoin="round"/><path d="M26 66 C 36 66, 40 84, 52 82 C 66 80, 76 38, 103 33" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><circle cx="104" cy="33" r="10" fill="#C4B5FD" stroke="#0A0A0F" stroke-width="4"/></svg><div class="logo">NEXUS</div></div><div class="sp"></div><button class="tema" id="tema" title="Trocar fundo claro/escuro">${document.documentElement.dataset.tema==='claro'?ICON.lua:ICON.sol}</button><button class="mut" id="sair" title="Sair" style="width:26px">${ICON.sair}</button></header>
   <main class="wrap ${S.tab==='cal'?'wide':''}" id="main"></main>
-  <nav class="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${ICON[k==='grupos'?'grupos':k]}<span>${n}</span></button>`).join('')}</nav>`;
+  <nav class="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${ICON[k]}<span>${n}</span></button>`).join('')}</nav>`;
   $('#sair').onclick = () => { if (confirm('Sair da conta?')) sb.auth.signOut(); };
   $('#tema').onclick = () => { const claro = document.documentElement.dataset.tema !== 'claro'; if (claro) document.documentElement.dataset.tema = 'claro'; else delete document.documentElement.dataset.tema; try { localStorage.setItem('tema', claro ? 'claro' : 'escuro'); } catch {} const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = claro ? '#FFFFFF' : '#0A0A0F'; const ms = document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]'); if (ms) ms.content = claro ? 'default' : 'black-translucent'; $('#tema').innerHTML = claro ? ICON.lua : ICON.sol; };
   const sp = $('#sairprev'); if (sp) sp.onclick = () => { S.preview = false; S.atleta = null; S.treinoAberto = null; S.tab = 'grupos'; render(); };
@@ -294,10 +295,13 @@ function render(){
   app.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
     if (S.tab === 'hoje') S[S.treinoAberto ? 'scrollTreino' : 'scrollLista'] = window.scrollY;
     if (b.dataset.t === 'hoje' && S.tab === 'hoje') { S.treinoAberto = null; S.scrollTreino = 0; S.scrollLista = 0; }
-    S.tab = b.dataset.t; render(); if (S.tab !== 'hoje') window.scrollTo(0, 0);
+    // Mesma ideia na aba Grupos do coach: volta ao grupo/treino aberto; tocar de novo na aba volta à lista de grupos.
+    if (S.tab === 'turmas') S.scrollTurmas = window.scrollY;
+    if (b.dataset.t === 'turmas' && S.tab === 'turmas') { S.grupoAberto = null; S.treinoGrupo = null; S.scrollTurmas = 0; }
+    S.tab = b.dataset.t; render(); if (S.tab !== 'hoje' && S.tab !== 'turmas') window.scrollTo(0, 0);
   });
   const m = $('#main');
-  ({ hoje:vHoje, hist:vHist, crono:vCrono, cal:vCal, grupos:vGrupos, rms:vRMs })[S.tab](m);
+  ({ hoje:vHoje, hist:vHist, crono:vCrono, cal:vCal, turmas:vTurmas, grupos:vGrupos, rms:vRMs })[S.tab](m);
 }
 
 // ---------- RMs E CARGAS ----------
@@ -787,9 +791,9 @@ function editor(t, m){
     md.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { sync(); t.blocos.splice(+b.dataset.rm,1); draw(); });
     md.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { sync(); const i=+b.dataset.up; [t.blocos[i-1],t.blocos[i]]=[t.blocos[i],t.blocos[i-1]]; draw(); });
     md.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { sync(); const i=+b.dataset.dn; [t.blocos[i+1],t.blocos[i]]=[t.blocos[i],t.blocos[i+1]]; draw(); });
-    md.querySelector('#salvar').onclick = async () => { sync(); try { await salvarTreino(t); toast('Treino publicado'); md.remove(); vCal(m); } catch(e){ erro(e); } };
-    const del = md.querySelector('#del'); if (del) del.onclick = async () => { if (!confirm('Apagar este treino e os resultados dos atletas nele?')) return; const { error } = await sb.from('treinos').delete().eq('id', t.id); if (error) return erro(error); md.remove(); vCal(m); };
-    const dup = md.querySelector('#dup'); if (dup) dup.onclick = async () => { sync(); const nd = prompt('Duplicar para qual data? (AAAA-MM-DD)', addDias(t.data,7)); if (!nd) return; try { await salvarTreino({ ...t, id:null, data:nd, blocos:t.blocos.map(({titulo,descricao,comentario,video_url})=>({titulo,descricao,comentario,video_url})) }); toast('Duplicado'); md.remove(); vCal(m); } catch(e){ erro(e); } };
+    md.querySelector('#salvar').onclick = async () => { sync(); try { await salvarTreino(t); toast('Treino publicado'); md.remove(); recarrega(m); } catch(e){ erro(e); } };
+    const del = md.querySelector('#del'); if (del) del.onclick = async () => { if (!confirm('Apagar este treino e os resultados dos atletas nele?')) return; const { error } = await sb.from('treinos').delete().eq('id', t.id); if (error) return erro(error); md.remove(); recarrega(m); };
+    const dup = md.querySelector('#dup'); if (dup) dup.onclick = async () => { sync(); const nd = prompt('Duplicar para qual data? (AAAA-MM-DD)', addDias(t.data,7)); if (!nd) return; try { await salvarTreino({ ...t, id:null, data:nd, blocos:t.blocos.map(({titulo,descricao,comentario,video_url})=>({titulo,descricao,comentario,video_url})) }); toast('Duplicado'); md.remove(); recarrega(m); } catch(e){ erro(e); } };
     const ver = md.querySelector('#ver'); if (ver) ver.onclick = () => resultados(t);
   };
   draw(); document.body.appendChild(md);
@@ -916,6 +920,78 @@ async function copiarSemana(m){
   if (!data.length) return toast('Nada para copiar nessa semana');
   const delta = Math.round((new Date(domingo(para)) - new Date(domingo(de))) / 864e5);
   try { for (const t of data) { t.blocos.sort((a,b)=>a.ordem-b.ordem); await salvarTreino({ ...t, id:null, data:addDias(t.data, delta) }); } toast(`${data.length} treino(s) copiados`); S.ref = domingo(para); S.modo = 'semana'; vCal(m); } catch(e){ erro(e); }
+}
+
+// ---------- COACH: ABA GRUPOS (lista de grupos > treinos do grupo > treino) ----------
+const recarrega = m => S.tab === 'turmas' ? vTurmas(m) : vCal(m);
+const MES3 = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+async function vTurmas(m){
+  // Se o coach tocar em outra coisa antes de carregar, a resposta antiga é descartada.
+  const vez = S.vezTurmas = (S.vezTurmas || 0) + 1, velha = () => vez !== S.vezTurmas || !m.isConnected;
+  m.innerHTML = '<p class="mut">Carregando…</p>';
+  try { await carregaBase(); } catch(e){ return erro(e); }
+  if (velha()) return;
+  const g = CACHE.grupos.find(x => x.id === S.grupoAberto);
+  if (!g) { S.grupoAberto = null; S.treinoGrupo = null; return listaTurmas(m, velha); }
+  return S.treinoGrupo ? treinoTurma(m, g, velha) : treinosTurma(m, g, velha);
+}
+const irTurma = (m, grupo, treino) => { S.grupoAberto = grupo; S.treinoGrupo = treino; S.scrollTurmas = 0; vTurmas(m); window.scrollTo(0, 0); };
+
+async function listaTurmas(m, velha){
+  const hj = hoje();
+  if (!CACHE.grupos.length) { m.innerHTML = '<h2>Grupos</h2><div class="card"><p class="mut">Crie um grupo na aba Atletas para começar.</p></div>'; return; }
+  const { data, error } = await sb.from('treinos').select('id,data,titulo,grupo_id').in('grupo_id', CACHE.grupos.map(g => g.id)).gte('data', hj).lte('data', addDias(hj, 14)).order('data').order('id');
+  if (velha()) return;
+  if (error) return erro(error);
+  m.innerHTML = `<h2>Grupos</h2>${CACHE.grupos.map(g => {
+    const n = CACHE.vinc.filter(v => v.grupo_id === g.id).length, t = data.find(x => x.grupo_id === g.id);
+    const sig = g.nome.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+    return `<div class="card"><button data-g="${g.id}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left"><div class="av">${esc(sig)}</div><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:17px">${esc(g.nome)}</div><div class="mut small">${n} ${n === 1 ? 'atleta' : 'atletas'}</div></div><span class="mut" style="font-size:24px">›</span></button>
+      ${t ? `<button class="btn sec" data-gt="${g.id}:${t.id}" style="width:100%;text-align:left;margin-top:12px"><span class="small" style="color:var(--acc2)">${t.data === hj ? 'Treino de hoje' : 'Próximo · ' + fmt(t.data)}</span><br>${esc(t.titulo || 'Treino')}</button>` : '<p class="mut small" style="margin-top:10px">Nenhum treino nos próximos 14 dias.</p>'}</div>`; }).join('')}`;
+  m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => irTurma(m, +b.dataset.g, null));
+  m.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { const [g, t] = b.dataset.gt.split(':'); irTurma(m, +g, +t); });
+  voltaScroll('scrollTurmas');
+}
+
+async function treinosTurma(m, g, velha){
+  const hj = hoje(), lado = S.listaTurma = S.listaTurma || 'prox', prox = lado === 'prox';
+  m.innerHTML = `<button class="btn sec sm" id="vt" style="margin-bottom:12px">‹ Grupos</button><h2>${esc(g.nome)}</h2>
+    <div class="row" style="margin-bottom:12px"><button class="btn" id="tnovo" style="flex:1">＋ Novo treino</button><button class="btn sec" id="tcal" style="flex:1">Ver no calendário</button></div>
+    <div class="seg"><button data-lt="prox" class="${prox ? 'on' : ''}">Próximos</button><button data-lt="pass" class="${prox ? '' : 'on'}">Passado</button></div><div id="ltt"><p class="mut">Carregando…</p></div>`;
+  m.querySelector('#vt').onclick = () => irTurma(m, null, null);
+  m.querySelector('#tcal').onclick = () => { S.scrollTurmas = 0; S.alvo = 'g:' + g.id; S.tab = 'cal'; render(); window.scrollTo(0, 0); };
+  m.querySelector('#tnovo').onclick = () => editor({ data:hj, titulo:'', grupo_id:g.id, blocos:[{titulo:'',descricao:'',comentario:''}] }, m);
+  m.querySelectorAll('[data-lt]').forEach(b => b.onclick = () => { S.listaTurma = b.dataset.lt; S.scrollTurmas = 0; vTurmas(m); });
+  const { data, error } = await sb.from('treinos').select('id,data,titulo,blocos(titulo,ordem)').eq('grupo_id', g.id).gte('data', prox ? hj : addDias(hj, -90)).lte('data', prox ? addDias(hj, 60) : addDias(hj, -1)).order('data', { ascending:prox }).order('id');
+  if (velha()) return;
+  if (error) return erro(error);
+  const l = m.querySelector('#ltt');
+  if (!data.length) { l.innerHTML = `<div class="card"><p class="mut">${prox ? 'Nenhum treino programado para este grupo.' : 'Nenhum treino nos últimos 90 dias.'}</p></div>`; return; }
+  l.innerHTML = data.map(t => {
+    const dt = new Date(t.data + 'T12:00:00'), tit = t.blocos.sort((a,b) => a.ordem - b.ordem).map(b => b.titulo).filter(Boolean), resto = tit.length - 4;
+    return `<button class="tcard" data-tt="${t.id}"><div class="dbadge ${t.data === hj ? 'hj' : ''} ${prox ? '' : 'pass'}"><b>${dt.getDate()}</b><span>${MES3[dt.getMonth()]}</span></div><div style="flex:1;min-width:0"><div class="mut small">${t.data === hj ? 'Hoje' : DIAS[dt.getDay()]}</div><div class="tt2">${esc(t.titulo || 'Treino')}</div><div class="chips">${tit.slice(0, 4).map(x => `<span class="chip">${esc(x)}</span>`).join('')}${resto > 0 ? `<span class="chip mais">+${resto}</span>` : ''}</div></div></button>`;
+  }).join('');
+  l.querySelectorAll('[data-tt]').forEach(b => b.onclick = () => irTurma(m, g.id, +b.dataset.tt));
+  voltaScroll('scrollTurmas');
+}
+
+async function treinoTurma(m, g, velha){
+  const { data:t, error } = await sb.from('treinos').select('*, blocos(*)').eq('id', S.treinoGrupo).maybeSingle();
+  if (velha()) return;
+  if (error) return erro(error);
+  if (!t) { S.treinoGrupo = null; return treinosTurma(m, g, velha); }
+  t.blocos.sort((a,b) => a.ordem - b.ordem);
+  const mind = t.mindset || mindsetAuto(t);
+  m.innerHTML = `<button class="btn sec sm" id="vt" style="margin-bottom:12px">‹ ${esc(g.nome)}</button>
+    <div class="thead"><div class="mut small">${fmt(t.data)} · ${esc(g.nome)}</div><h2>${esc(t.titulo || fmt(t.data))}</h2></div>
+    <div class="row" style="margin-bottom:16px"><button class="btn" id="ted" style="flex:1">Editar</button><button class="btn sec" id="tres" style="flex:1">Resultados</button></div>
+    ${mind ? `<div class="mind"><div class="mh">🧠 Mindset</div><div class="pre">${esc(mind)}</div></div>` : ''}
+    ${t.blocos.map((b,i) => `<div class="ativ" style="padding-bottom:10px"><div class="ah" style="margin-bottom:4px"><span class="num">${i+1}</span><h4>${esc(b.titulo)}</h4></div><div class="pre ad">${esc(b.descricao)}</div>${b.comentario ? `<div class="pre mut small ac">${esc(b.comentario)}</div>` : ''}${b.video_url ? `<div class="ac"><a class="small" style="color:var(--acc2)" href="${esc(b.video_url)}" target="_blank" rel="noopener">▶ Ver vídeo</a></div>` : ''}</div>`).join('')}`;
+  m.querySelector('#vt').onclick = () => irTurma(m, g.id, null);
+  // Edita uma cópia: fechar sem salvar não mexe no que está na tela.
+  m.querySelector('#ted').onclick = () => editor(structuredClone(t), m);
+  m.querySelector('#tres').onclick = () => resultados(t);
+  voltaScroll('scrollTurmas');
 }
 
 // ---------- COACH: GRUPOS E ATLETAS ----------
